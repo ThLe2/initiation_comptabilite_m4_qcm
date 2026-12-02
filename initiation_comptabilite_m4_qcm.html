@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Questionnaire — Les flux et le cycle d&#x27;exploitation</title>
+<style>
+:root{--prune:#8C1E70;--prune-f:#5E1349;--prune-c:#F4E6EE;--gris:#3C3C3C;
+--vert:#1E7A4C;--vert-c:#E4F3EB;--rouge:#B3261E;--rouge-c:#FBE9E7;--bord:#E8DCE5;}
+*{box-sizing:border-box}
+body{margin:0;background:#FAF6F8;color:#1A1A1A;
+font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-size:16px;line-height:1.55;
+-webkit-user-select:none;-moz-user-select:none;user-select:none;}
+input,textarea{-webkit-user-select:text;-moz-user-select:text;user-select:text;}
+.wrap{max-width:920px;margin:0 auto;padding:18px 16px 60px}
+header.bandeau{background:var(--prune-f);color:#fff;padding:14px 16px;border-radius:8px 8px 0 0}
+header.bandeau .marque{font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.85}
+header.bandeau h1{margin:4px 0 0;font-size:21px}
+header.bandeau .st{font-size:14px;opacity:.9;margin-top:2px}
+.carte{background:#fff;border:1px solid var(--bord);border-top:none;border-radius:0 0 8px 8px;padding:20px}
+.bloc{border:1px solid var(--bord);border-radius:8px;padding:16px;margin:0 0 18px;background:#fff}
+.bloc h2{margin:0 0 6px;font-size:17px;color:var(--prune-f)}
+.consigne{background:var(--prune-c);border-radius:6px;padding:10px 12px;margin:8px 0 14px;font-size:15px}
+.item{padding:12px 0;border-top:1px solid #F0E8EE}
+.item:first-of-type{border-top:none}
+.lb{font-weight:600;margin-bottom:8px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{border:1px solid var(--bord);background:#fff;border-radius:20px;padding:7px 14px;font-size:15px;cursor:pointer;text-align:left}
+.opt:hover{border-color:var(--prune)}
+.opt.sel{background:var(--prune);border-color:var(--prune);color:#fff}
+.opts.col{flex-direction:column;align-items:stretch}
+.opts.col .opt{border-radius:8px}
+.opt[disabled]{cursor:default;opacity:.95}
+.opt.bonne{background:var(--vert-c);border-color:var(--vert);color:#14532d}
+.opt.mauvaise{background:var(--rouge-c);border-color:var(--rouge);color:#7f1d1d}
+.exp{margin-top:9px;font-size:14px;padding:9px 11px;border-radius:6px;border-left:3px solid var(--prune);background:#FBF5F9}
+.exp.ok{border-left-color:var(--vert);background:var(--vert-c)}
+.exp.ko{border-left-color:var(--rouge);background:var(--rouge-c)}
+.btn{background:var(--prune);color:#fff;border:none;border-radius:8px;padding:12px 22px;font-size:16px;font-weight:600;cursor:pointer}
+.btn:hover{background:var(--prune-f)}
+.btn[disabled]{background:#C9BCC5;cursor:default}
+.btn.sec{background:#fff;color:var(--prune);border:1px solid var(--prune)}
+.err{color:var(--rouge);font-size:14px;margin-top:8px;min-height:18px}
+.champ{display:block;width:100%;padding:10px;border:1px solid var(--bord);border-radius:6px;font-size:16px;font-family:inherit}
+.grille{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.grille{grid-template-columns:1fr}}
+label.lbl{font-size:14px;color:var(--gris);display:block;margin-bottom:4px}
+.score{font-size:34px;font-weight:700;color:var(--prune-f)}
+.pill{display:inline-block;border-radius:20px;padding:3px 12px;font-size:13px;font-weight:600}
+.pill.ok{background:var(--vert-c);color:#14532d}
+.pill.ko{background:var(--rouge-c);color:#7f1d1d}
+table.bil{width:100%;border-collapse:collapse;margin-top:12px;font-size:15px}
+table.bil th{background:var(--prune-f);color:#fff;text-align:left;padding:8px 10px;font-weight:600}
+table.bil td{padding:8px 10px;border-bottom:1px solid var(--bord)}
+.pied{text-align:center;font-size:12px;color:var(--gris);margin-top:26px}
+.hide{display:none!important}
+.badge{float:right;font-size:13px;font-weight:600;color:var(--vert)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="bandeau">
+  <div class="marque">TMK Performances — Initiation à la comptabilité</div>
+  <h1>Questionnaire — Les flux et le cycle d&#x27;exploitation</h1>
+  <div class="st">Séquence 4 · 12 questions · seuil de réussite 70 %</div>
+</header><div class="carte" id="ecranQ">
+  <p class="consigne">12 questions réparties en trois thèmes. Répondez à tout, puis validez : la correction et les explications s'affichent après la validation. Le copier-coller est désactivé. À la fin, vous pouvez télécharger votre bilan.</p>
+  <div id="zoneQ"></div>
+  <div class="err" id="errQ"></div>
+  <p><button class="btn" id="btnVal">Valider mes réponses</button></p>
+  <div id="zoneBilan"></div>
+</div>
+<p class="pied">TMK Performances - N° Siret : 49841924100027 - Code NAF : 8559A</p>
+</div>
+<script>
+
+['copy','cut','paste','contextmenu','dragstart'].forEach(function(e){
+  document.addEventListener(e,function(ev){ev.preventDefault();return false;});
+});
+document.addEventListener('keydown',function(e){
+  if((e.ctrlKey||e.metaKey)&&['c','x','v','u','s','p','a'].indexOf(e.key.toLowerCase())>-1){
+    if(e.target && e.target.tagName==='TEXTAREA' && ['c','x','v','a'].indexOf(e.key.toLowerCase())>-1){e.preventDefault();return false;}
+    e.preventDefault();return false;}
+});
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function telecharger(nom,html){
+  var b=new Blob([html],{type:'text/html;charset=utf-8'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=nom;
+  document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},600);
+}
+function bilanHTML(titre,lignes,entete){
+  var s='<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>'+esc(titre)+'</title>';
+  s+='<style>body{font-family:Arial,sans-serif;color:#1A1A1A;max-width:800px;margin:24px auto;padding:0 16px}';
+  s+='h1{color:#5E1349;font-size:20px;border-bottom:2px solid #8C1E70;padding-bottom:6px}';
+  s+='h2{color:#8C1E70;font-size:16px;margin-top:22px}table{width:100%;border-collapse:collapse;font-size:14px}';
+  s+='th{background:#5E1349;color:#fff;text-align:left;padding:6px 8px}td{padding:6px 8px;border-bottom:1px solid #E8DCE5;vertical-align:top}';
+  s+='.ok{color:#1E7A4C;font-weight:bold}.ko{color:#B3261E;font-weight:bold}';
+  s+='.pied{text-align:center;font-size:11px;color:#3C3C3C;margin-top:30px}</style></head><body>';
+  s+='<h1>'+esc(titre)+'</h1>'+entete+lignes;
+  s+='<p class="pied">TMK Performances - N° Siret : 49841924100027 - Code NAF : 8559A</p></body></html>';
+  return s;
+}
+function normNom(s){return String(s||'').trim().replace(/[^A-Za-zÀ-ÿ0-9]+/g,'_').replace(/^_|_$/g,'');}
+
+var D={"ref": "initiation-comptabilite-m4-qcm", "titre": "Questionnaire — Les flux et le cycle d'exploitation", "questions": [{"th": "Les cinq flux", "en": "En comptabilité, un flux est :", "op": ["Une erreur dans les comptes", "Un mouvement de biens ou d'argent entre l'entreprise et son environnement", "Un document de fin d'année", "Une règle de prudence"], "c": 1, "ex": "Les flux sont les mouvements que la comptabilité enregistre : biens, services, argent."}, {"th": "Les cinq flux", "en": "Une entreprise obtient un emprunt bancaire. De quel flux s'agit-il ?", "op": ["Production", "Consommation", "Investissement", "Financement"], "c": 3, "ex": "Obtenir des ressources (emprunt, apport) relève du flux de financement."}, {"th": "Les cinq flux", "en": "L'achat d'un véhicule de livraison relève du flux :", "op": ["D'investissement", "De consommation", "De trésorerie", "De production"], "c": 0, "ex": "Un bien durable acquis par l'entreprise : flux d'investissement."}, {"th": "Les cinq flux", "en": "Les ventes de l'entreprise relèvent du flux :", "op": ["De financement", "De production", "De consommation", "D'investissement"], "c": 1, "ex": "Vendre ce que l'on produit, c'est le flux de production."}, {"th": "Les cinq flux", "en": "L'encaissement d'une facture client est un flux :", "op": ["De consommation", "De financement", "De trésorerie", "D'investissement"], "c": 2, "ex": "L'argent qui entre ou qui sort relève du flux de trésorerie."}, {"th": "Bilan ou compte de résultat", "multiple": true, "en": "Quels flux modifient le bilan ? (plusieurs réponses)", "op": ["Financement", "Consommation", "Investissement", "Production", "Trésorerie"], "c": [0, 2, 4], "ex": "Financement, investissement et trésorerie changent ce que l'entreprise possède et doit : ils vont au bilan."}, {"th": "Bilan ou compte de résultat", "en": "Les flux de consommation et de production se retrouvent principalement :", "op": ["Dans l'annexe uniquement", "Dans le compte de résultat", "Nulle part avant la clôture", "Dans le bilan uniquement"], "c": 1, "ex": "Ils racontent l'activité de l'année : ils alimentent le compte de résultat."}, {"th": "Flux réels, monétaires et preuves", "en": "Un flux réel correspond à :", "op": ["Un mouvement de biens ou de services", "Un mouvement d'argent", "Un emprunt", "Une écriture fausse"], "c": 0, "ex": "Le flux réel concerne les biens et services ; le flux monétaire concerne l'argent."}, {"th": "Flux réels, monétaires et preuves", "en": "Une entreprise reçoit des marchandises qu'elle paiera dans 30 jours. Combien de mouvements cette opération entraîne-t-elle ?", "op": ["Aucun avant le paiement", "Un seul : l'entrée des marchandises", "Deux : l'entrée des marchandises et la sortie d'argent à venir", "Trois"], "c": 2, "ex": "Toute opération a deux faces : le bien qui entre et l'argent qui sortira. C'est la base de la partie double."}, {"th": "Flux réels, monétaires et preuves", "en": "Dans quel ordre se déroule le cycle d'exploitation ?", "op": ["Vendre → acheter → encaisser → fabriquer", "Encaisser → vendre → fabriquer → acheter", "Fabriquer → acheter → vendre → encaisser", "Acheter → fabriquer → vendre → encaisser"], "c": 3, "ex": "On achète, on fabrique, on vend, on encaisse… puis on recommence."}, {"th": "Flux réels, monétaires et preuves", "en": "Une pièce justificative, c'est :", "op": ["Un document qui prouve l'opération, comme une facture ou un relevé", "Une pièce de monnaie conservée en caisse", "Le bilan de fin d'année", "Une note manuscrite du dirigeant"], "c": 0, "ex": "Factures, relevés bancaires, contrats : ils prouvent que l'opération a bien eu lieu."}, {"th": "Flux réels, monétaires et preuves", "en": "En l'absence de pièce justificative :", "op": ["On enregistre quand même l'opération", "On estime le montant", "On ne passe pas d'écriture", "On attend la clôture pour l'inventer"], "c": 2, "ex": "Pas de preuve, pas d'écriture : c'est une règle de base de la comptabilité."}], "total": 12, "seuil": 70};
+
+var R={},S={},FIGE=false,ENTR=false;
+
+function rendre(){
+  var z=document.getElementById('zoneQ');z.innerHTML='';
+  D.questions.forEach(function(q,qi){
+    var d=document.createElement('div');d.className='bloc';
+    var h='<h2>Question '+(qi+1)+' <span style="font-weight:400;color:#8A7A85;font-size:14px">— '+esc(q.th)+'</span></h2>';
+    h+='<div class="lb">'+esc(q.en)+'</div>';
+    if(q.multiple)h+='<p style="font-size:14px;color:#8A7A85;margin:2px 0 8px">Plusieurs réponses attendues.</p>';
+    h+='<div class="opts col" id="op'+qi+'">';
+    q.op.forEach(function(o,oi){h+='<button class="opt" data-q="'+qi+'" data-o="'+oi+'">'+esc(o)+'</button>';});
+    h+='</div><div class="exp hide" id="ex'+qi+'"></div>';
+    d.innerHTML=h;z.appendChild(d);
+    d.querySelectorAll('.opt').forEach(function(b){b.onclick=choisir;});
+  });
+}
+function choisir(e){
+  if(FIGE)return;
+  var b=e.currentTarget,qi=b.dataset.q,oi=parseInt(b.dataset.o,10),q=D.questions[qi];
+  if(q.multiple){
+    R[qi]=R[qi]||[];
+    var k=R[qi].indexOf(oi);
+    if(k>-1){R[qi].splice(k,1);b.classList.remove('sel');}else{R[qi].push(oi);b.classList.add('sel');}
+    if(!R[qi].length)delete R[qi];
+  }else{
+    document.querySelectorAll('#op'+qi+' .opt').forEach(function(x){x.classList.remove('sel');});
+    b.classList.add('sel');R[qi]=oi;
+  }
+}
+document.getElementById('btnVal').onclick=function(){
+  if(FIGE)return;
+  var manque=[];
+  D.questions.forEach(function(q,qi){if(R[qi]===undefined)manque.push(qi+1);});
+  if(manque.length){document.getElementById('errQ').textContent=
+    'Répondez à toutes les questions avant de valider (manque : '+manque.join(', ')+').';return;}
+  if(!ENTR && !confirm('Validation définitive. Vous ne pourrez plus modifier vos réponses. Confirmez-vous ?'))return;
+  document.getElementById('errQ').textContent='';FIGE=true;
+  this.disabled=true;this.textContent='Réponses validées';
+  corriger();
+};
+function juste(q,r){
+  if(q.multiple){
+    var a=(r||[]).slice().sort().join(','),b=q.c.slice().sort().join(',');
+    return a===b;
+  }
+  return r===q.c;
+}
+function corriger(){
+  var obt=0,themes={},detail='';
+  D.questions.forEach(function(q,qi){
+    var bon=juste(q,R[qi]),p=q.pts||1;if(bon)obt+=p;
+    themes[q.th]=themes[q.th]||[0,0];themes[q.th][1]+=p;if(bon)themes[q.th][0]+=p;
+    var att=q.multiple?q.c:[q.c],don=q.multiple?R[qi]:[R[qi]];
+    document.querySelectorAll('#op'+qi+' .opt').forEach(function(x,oi){
+      x.disabled=true;x.classList.remove('sel');
+      if(att.indexOf(oi)>-1)x.classList.add('bonne');
+      else if(don.indexOf(oi)>-1)x.classList.add('mauvaise');
+    });
+    var e=document.getElementById('ex'+qi);
+    e.className='exp '+(bon?'ok':'ko');
+    e.innerHTML='<strong>'+(bon?'Juste.':'À revoir.')+'</strong> '+q.ex;
+    e.classList.remove('hide');
+    detail+='<tr><td>'+(qi+1)+'</td><td>'+esc(q.th)+'</td><td>'+esc(q.en)+'</td><td>'
+      +esc(don.map(function(i){return q.op[i];}).join(' / '))+'</td><td class="'+(bon?'ok':'ko')+'">'
+      +(bon?'Juste':'À revoir')+'</td></tr>';
+  });
+  var pct=Math.round(obt/D.total*100),reussi=pct>=D.seuil,lignes='';
+  Object.keys(themes).forEach(function(t){
+    var x=themes[t],pt=Math.round(x[0]/x[1]*100);
+    var et=pt>=80?'Acquis':(pt>=D.seuil?'En cours d\'acquisition':'À revoir');
+    lignes+='<tr><td>'+esc(t)+'</td><td>'+x[0]+' / '+x[1]+'</td><td>'+et+'</td></tr>';
+  });
+  var z=document.getElementById('zoneBilan');
+  z.innerHTML='<div class="bloc"><h2>Votre bilan</h2>'
+    +'<p class="score">'+obt+' / '+D.total+'</p>'
+    +'<p><span class="pill '+(reussi?'ok':'ko')+'">'+pct+' % — '
+    +(reussi?'objectif atteint':'objectif non atteint (seuil '+D.seuil+' %)')+'</span></p>'
+    +'<table class="bil"><tr><th>Thème</th><th>Score</th><th>Niveau</th></tr>'+lignes+'</table>'
+    +'<p style="margin-top:16px"><button class="btn" id="btnDl">Télécharger mon bilan</button> '
+    +'<button class="btn sec" id="btnRej">Rejouer en entraînement</button></p>'
+    +'<p style="font-size:14px;color:#3C3C3C">Le rejeu n\'est pas noté et ne produit pas de nouveau bilan.</p></div>';
+  document.getElementById('btnDl').onclick=function(){
+    var ent='<p>'+esc(D.titre)+'<br>Résultat : <strong>'+obt+' / '+D.total+'</strong> ('+pct+' %) — '
+      +(reussi?'objectif atteint':'objectif non atteint')+'<br>'
+      +'Édité le '+new Date().toLocaleString('fr-FR')+'</p>';
+    var l='<h2>Bilan par thème</h2><table><tr><th>Thème</th><th>Score</th><th>Niveau</th></tr>'+lignes+'</table>'
+      +'<h2>Détail des réponses</h2><table><tr><th>N°</th><th>Thème</th><th>Question</th><th>Réponse donnée</th><th>Statut</th></tr>'
+      +detail+'</table>';
+    telecharger('bilan_'+D.ref+'.html',
+                bilanHTML('Bilan — '+D.titre,l,ent));
+  };
+  document.getElementById('btnRej').onclick=function(){
+    R={};FIGE=false;ENTR=true;
+    var b=document.getElementById('btnVal');b.disabled=false;b.textContent='Valider mes réponses';
+    document.getElementById('zoneBilan').innerHTML='';rendre();window.scrollTo(0,0);
+  };
+  z.scrollIntoView({behavior:'smooth'});
+}
+
+rendre();
+</script>
+</body>
+</html>
